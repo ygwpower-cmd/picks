@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숏츠 상품 모음</title>
+<meta name="description" content="숏츠에 나온 상품을 번호로 찾아보세요">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d1f23; --sub:#6b7280; --accent:#ff6a00; --line:#e5e7eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:8px 0 4px; }
+  .notice { font-size:12px; color:var(--sub); background:#fff7ed; border:1px solid #fed7aa;
+            border-radius:10px; padding:10px 12px; margin:10px 0 14px; line-height:1.5; }
+  .search { position:sticky; top:0; background:var(--bg); padding:8px 0 10px; z-index:2; }
+  .search input { width:100%; font-size:20px; padding:14px 16px; border:2px solid var(--accent);
+                  border-radius:14px; outline:none; background:#fff; }
+  .hint { font-size:13px; color:var(--sub); margin-top:6px; }
+  .item { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line);
+          border-radius:14px; padding:12px; margin-bottom:10px; text-decoration:none; color:inherit; }
+  .item.hit { border:2px solid var(--accent); box-shadow:0 4px 14px rgba(255,106,0,.18); }
+  .no { flex:0 0 56px; height:56px; border-radius:12px; background:var(--accent); color:#fff;
+        font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .thumb { flex:0 0 56px; height:56px; border-radius:12px; object-fit:cover; background:#eee; }
+  .name { flex:1; font-size:16px; font-weight:600; line-height:1.35; word-break:keep-all; }
+  .go { font-size:13px; color:var(--accent); font-weight:700; white-space:nowrap; }
+  .empty { text-align:center; color:var(--sub); padding:30px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>숏츠 상품 모음</h1>
+  <div class="notice">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+  <div class="search">
+    <input id="q" type="search" inputmode="numeric" placeholder="영상에 나온 번호 입력 (예: 51)" autocomplete="off">
+    <div class="hint">번호를 입력하거나 아래 목록에서 눌러 주세요</div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script data-goatcounter="https://ygwpower.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+let items = [];
+const list = document.getElementById('list');
+const q = document.getElementById('q');
+
+function track(path, title) {
+  try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path, title, event: true }); } catch (e) {}
+}
+
+function render() {
+  const v = q.value.trim();
+  const shown = v ? items.filter(p => String(p.no) === v || p.name.includes(v)) : items;
+  list.innerHTML = shown.length ? '' : '<div class="empty">해당 번호가 없어요. 번호를 다시 확인해 주세요.</div>';
+  for (const p of shown) {
+    const a = document.createElement('a');
+    a.className = 'item' + (v && String(p.no) === v ? ' hit' : '');
+    a.href = p.url; a.target = '_blank'; a.rel = 'noopener sponsored';
+    a.innerHTML = (p.img ? `<img class="thumb" src="${p.img}" alt="">` : '') +
+      `<div class="no">${p.no}</div><div class="name"></div><div class="go">구경하기 ›</div>`;
+    a.querySelector('.name').textContent = p.name;
+    a.addEventListener('click', () => track('click-' + (p.sub || p.no), p.no + '번 ' + p.name));
+    list.appendChild(a);
+  }
+}
+
+let timer;
+q.addEventListener('input', () => {
+  render();
+  clearTimeout(timer);
+  const v = q.value.trim();
+  if (v) timer = setTimeout(() => track('search-' + v, v + '번 검색'), 1200);
+});
+
+fetch('products.json?v=' + Date.now(), { cache: 'no-store' })
+  .then(r => r.json())
+  .then(d => {
+    items = d.sort((a, b) => b.no - a.no);
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h) q.value = h;
+    render();
+  })
+  .catch(() => { list.innerHTML = '<div class="empty">목록을 불러오지 못했어요. 새로고침해 주세요.</div>'; });
+</script>
+</body>
+</html>
