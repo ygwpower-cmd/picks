@@ -11,12 +11,12 @@
           --card:#ffffff; --sky:#dbe8ff; --peach:#fde9d3; }
   * { box-sizing:border-box; }
   html, body { margin:0; }
-  body { background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  body { background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; display:flex; flex-direction:column;
          font-family:Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
   .blob { position:fixed; border-radius:50%; filter:blur(2px); z-index:0; pointer-events:none; }
   .b1 { width:260px; height:260px; background:var(--peach); top:-120px; left:-110px; }
   .b2 { width:220px; height:220px; background:var(--peach); bottom:120px; right:-130px; opacity:.7; }
-  .wrap { position:relative; z-index:1; max-width:520px; margin:0 auto; padding:20px 16px 0; }
+  .wrap { position:relative; z-index:1; width:100%; max-width:520px; margin:0 auto; padding:20px 16px 0; flex:1; }
 
   .hero { display:flex; align-items:flex-start; gap:8px; min-height:190px; position:relative; }
   .hero-text { flex:1; padding-top:18px; position:relative; z-index:2; }
@@ -29,9 +29,8 @@
   .notice { margin:20px 0 0; font-size:14px; line-height:1.6; color:var(--sub); word-break:keep-all; }
   .notice b { color:var(--navy); }
   .rocket { position:absolute; right:-16px; top:-20px; width:46%; max-width:220px; aspect-ratio:347/315;
-            background:url(img/rocket.jpg) center/cover; border-radius:48% 0 0 52% / 55% 0 0 45%; z-index:1;
-            -webkit-mask-image:linear-gradient(to left, #000 70%, transparent);
-                    mask-image:linear-gradient(to left, #000 70%, transparent); }
+            background:url(img/rocket.jpg) center/cover; border-radius:46% 54% 42% 58% / 52% 44% 56% 48%; z-index:1;
+            box-shadow:0 10px 30px rgba(80,120,200,.18); }
 
   .search { position:sticky; top:0; z-index:5; padding:14px 0 8px; background:linear-gradient(var(--bg) 85%, transparent); }
   .tab { display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; font-weight:700;
